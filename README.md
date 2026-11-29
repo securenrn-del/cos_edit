@@ -28,3 +28,23 @@ ConsoleUI (ConsoleUI.h / ConsoleUI.cpp) — Renders the native Win32 Console TUI
 
 🎯 Current Focus:
 I am focusing first on locking in the decoupled multi-file foundation (Document, EditorEngine, FileStorage, and main.cpp) with full input validation and dirty-state tracking on standard console I/O so the core data and editing logic are solid before layering on the Win32 ConsoleUI TUI in Milestone 2.
+
+MILESTONE 1: 
+
+# Console Word Processor
+
+A menu-driven, multi-file C++17 console line and document editor built with native Win32 Console APIs and zero external GUI frameworks.
+
+## Milestone 1 Stand-Up
+
+### 🔎 Overview
+This past week I locked in the design and wrapped up Milestone 1 for my C++ Console Word Processor. I got the Visual Studio project and GitHub repo set up with milestone branches and issues, and built out the core multi-file baseline (`Document`, `EditorEngine`, `FileStorage`, and `main.cpp`). Right now it handles viewing, appending, editing, deleting, renaming, input validation, and saving/loading `.txt` files through a clean console menu.
+
+### 🧟 Challenges
+Honestly, the biggest hurdle at the start was scoping it right—I originally thought about doing a much heavier 3D console RPG, which would have been way too much for a four-week class timeline. Pivoting to a console word processor with a custom Win32 TUI and mouse support kept it realistic while still giving me something fun to build. To make sure I don't break anything when I add the custom UI later, I kept the `Document` data and `EditorEngine` logic completely separate from the display code so Milestone 1 compiles and runs cleanly on standard `std::cout` first.
+
+### 🏆 Accomplishments
+Getting the project structured cleanly across separate `.h` and `.cpp` files with `Document*` pointers, `const` references, and proper `std::cin` validation was a solid win. I also wired up dirty-state tracking (`modified_`) right out of the gate so the app warns you before loading over or exiting with unsaved changes, and got my GitHub milestone workflow running smoothly.
+
+### 🔮 Next Steps
+For Milestone 2, I'm going to build the `ConsoleUI` class using a `CHAR_INFO` back-buffer with `WriteConsoleOutputA` so the screen updates without flickering. I'll be setting up the top menu bar, bordered document viewport, and bottom status bar, plus adding line insertion (`insertTextAt()`), character counts, a New Document reset, and arrow-key line selection before I tackle mouse clicks in Milestone 3.
