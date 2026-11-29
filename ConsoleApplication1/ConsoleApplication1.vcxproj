@@ -141,11 +141,13 @@
   <ItemGroup>
     <ClCompile Include="Document.cpp" />
     <ClCompile Include="EditorEngine.cpp" />
+    <ClCompile Include="FileStorage.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Document.h" />
     <ClInclude Include="EditorEngine.h" />
+    <ClInclude Include="FileStorage.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

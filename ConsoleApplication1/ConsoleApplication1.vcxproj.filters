@@ -24,12 +24,18 @@
     <ClCompile Include="EditorEngine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="FileStorage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Document.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="EditorEngine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FileStorage.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
