@@ -10,7 +10,8 @@ void EditorEngine::printDocument() const {
     std::cout << "\n--- " << activeDoc_->getTitle()
         << (activeDoc_->isModified() ? " *" : "")
         << " (" << activeDoc_->lineCount() << " lines, "
-        << countWords() << " words) ---\n";
+        << countWords() << " words, "
+        << countCharacters() << " chars) ---\n";
 
     const auto& lines = activeDoc_->getLines();
     if (lines.empty()) {
@@ -106,4 +107,14 @@ size_t EditorEngine::countWords() const {
         }
     }
     return words;
+}
+
+size_t EditorEngine::countCharacters() const {
+    if (!activeDoc_) return 0;
+
+    size_t chars = 0;
+    for (const auto& line : activeDoc_->getLines()) {
+        chars += line.length();
+    }
+    return chars;
 }
