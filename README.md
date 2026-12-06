@@ -56,3 +56,10 @@ For Milestone 2, I'm going to build the `ConsoleUI` class using a `CHAR_INFO` ba
 * **Accomplishments:** Created the multi-class `.h`/`.cpp` architecture inside `dev/`, implemented line-based document storage and plain-text `.txt` save/load handlers, and configured the initial text-based menu loop.
 * **Challenges:** Keeping strict separation of concerns between user input handling and document state, and keeping the interface strictly standard text-based console output rather than low-level Win32 screen buffers.
 * **Next Steps:** Expose `Document` line insertion and add basic search and replace through the console menu with `try/catch` input validation, then merge `dev` into `main` via Pull Request.
+
+## Week 2 Stand-Up
+
+* **Overview:** Expanded the text-based C++ console word processor (`NrN EDiT` / `cos_edit`) inside `dev/` with line insertion, search and replace, character/word statistics, and exception-safe menu input validation.
+* **Accomplishments:** Moved the Visual Studio solution and project files into `dev/`, exposed `Document` line insertion in the menu, implemented substring search and global text replacement in `EditorEngine`, added `try/catch` (`std::stoi`) input validation in `main.cpp`, and added line/word/character document statistics.
+* **Challenges:** Pivoting away from a low-level Win32 `CHAR_INFO` screen-buffer TUI to keep the application strictly a standard text-based C++ console program, and ensuring off-by-one bounds checks on 1-based menu line numbers vs. 0-based `std::vector` indices.
+* **Next Steps:** Implement an in-memory undo snapshot stack for destructive edits and refine search/replace options in Week 3, then harden `.txt` file persistence and overwrite confirmations in Week 4.
