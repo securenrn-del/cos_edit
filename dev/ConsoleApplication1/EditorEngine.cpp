@@ -2,8 +2,10 @@
 #include <iostream>
 #include <sstream>
 
+// Store the non-owning pointer to the active Document
 EditorEngine::EditorEngine(Document* doc) : activeDoc_(doc) {}
 
+// Display the document title, dirty indicator (*), stats, and numbered lines
 void EditorEngine::printDocument() const {
     if (!activeDoc_) return;
 
@@ -19,17 +21,20 @@ void EditorEngine::printDocument() const {
         return;
     }
 
+    // Print each line with a 1-based line number prefix
     for (size_t i = 0; i < lines.size(); ++i) {
         std::cout << (i + 1) << " | " << lines[i] << "\n";
     }
 }
 
+// Append a line of text to the end of the active document
 void EditorEngine::appendText(const std::string& line) {
     if (activeDoc_) {
         activeDoc_->appendLine(line);
     }
 }
 
+// Convert a 1-based line position (1 to lineCount + 1) to 0-based and insert text
 bool EditorEngine::insertAtLine(size_t oneBasedLine, const std::string& text) {
     if (!activeDoc_ || oneBasedLine == 0 || oneBasedLine > activeDoc_->lineCount() + 1) {
         return false;
@@ -37,16 +42,19 @@ bool EditorEngine::insertAtLine(size_t oneBasedLine, const std::string& text) {
     return activeDoc_->insertLine(oneBasedLine - 1, text);
 }
 
+// Convert a 1-based line number to 0-based and replace that line's text
 bool EditorEngine::replaceLine(size_t oneBasedLine, const std::string& newText) {
     if (!activeDoc_ || oneBasedLine == 0) return false;
     return activeDoc_->editLine(oneBasedLine - 1, newText);
 }
 
+// Convert a 1-based line number to 0-based and delete that line
 bool EditorEngine::removeLine(size_t oneBasedLine) {
     if (!activeDoc_ || oneBasedLine == 0) return false;
     return activeDoc_->deleteLine(oneBasedLine - 1);
 }
 
+// Search every line for a case-sensitive substring match and print matching lines
 void EditorEngine::searchText(const std::string& query) const {
     if (!activeDoc_) return;
     if (query.empty()) {
@@ -71,6 +79,8 @@ void EditorEngine::searchText(const std::string& query) const {
     }
 }
 
+// Replace all occurrences of target with replacement across every line;
+// returns the total number of replacements performed
 size_t EditorEngine::replaceAllText(const std::string& target, const std::string& replacement) {
     if (!activeDoc_ || target.empty()) return 0;
 
@@ -81,6 +91,7 @@ size_t EditorEngine::replaceAllText(const std::string& target, const std::string
         size_t pos = 0;
         bool lineChanged = false;
 
+        // Advance pos past each replacement to prevent infinite loops when replacement contains target
         while ((pos = line.find(target, pos)) != std::string::npos) {
             line.replace(pos, target.length(), replacement);
             pos += replacement.length();
@@ -88,6 +99,7 @@ size_t EditorEngine::replaceAllText(const std::string& target, const std::string
             lineChanged = true;
         }
 
+        // Persist updated line back into the Document only if a match was replaced
         if (lineChanged) {
             activeDoc_->editLine(i, line);
         }
@@ -95,6 +107,7 @@ size_t EditorEngine::replaceAllText(const std::string& target, const std::string
     return replacements;
 }
 
+// Count whitespace-delimited words across all lines in the active document
 size_t EditorEngine::countWords() const {
     if (!activeDoc_) return 0;
 
@@ -109,6 +122,7 @@ size_t EditorEngine::countWords() const {
     return words;
 }
 
+// Sum the character length of every line (excluding newline delimiters)
 size_t EditorEngine::countCharacters() const {
     if (!activeDoc_) return 0;
 

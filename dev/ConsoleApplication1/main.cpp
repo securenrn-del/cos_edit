@@ -6,17 +6,21 @@
 #include <string>
 
 namespace {
+    // Prompt repeatedly until the user enters a valid integer within [minVal, maxVal].
+    // Uses std::getline + std::stoi inside try/catch to avoid stream-state infinite loops.
     int readInt(const std::string& prompt, int minVal, int maxVal) {
         while (true) {
             std::cout << prompt;
             std::string input;
             if (!std::getline(std::cin, input)) {
-                return minVal;
+                return minVal; // Graceful fallback on EOF / closed input stream
             }
 
             try {
                 size_t parsedChars = 0;
                 int val = std::stoi(input, &parsedChars);
+
+                // Reject trailing non-numeric characters (e.g., "12abc") and out-of-bounds values
                 if (parsedChars != input.size() || val < minVal || val > maxVal) {
                     std::cout << "Enter a number between " << minVal << " and " << maxVal << ".\n";
                     continue;
@@ -32,6 +36,7 @@ namespace {
         }
     }
 
+    // Warn the user if unsaved edits exist before discarding, loading over, or exiting
     bool confirmDiscardChanges(const Document& doc) {
         if (!doc.isModified()) return true;
         std::cout << "Unsaved changes in '" << doc.getTitle() << "'. Discard changes? (y/n): ";
@@ -42,11 +47,13 @@ namespace {
 } // namespace
 
 int main() {
+    // Initialize the core document, editor engine, and file persistence handler
     Document doc("Draft_01");
     EditorEngine editor(&doc);
     FileStorage storage;
     bool running = true;
 
+    // Main text-based console menu loop
     while (running) {
         std::cout << "\n=== CONSOLE WORD PROCESSOR ===\n";
         std::cout << "1. View Document\n";
@@ -63,16 +70,20 @@ int main() {
         std::cout << "12. Exit\n";
 
         int choice = readInt("Choice: ", 1, 12);
+
         if (choice == 1) {
+            // Print document title, dirty indicator, line/word/char counts, and numbered lines
             editor.printDocument();
         }
         else if (choice == 2) {
+            // Append a new line to the bottom of the document
             std::string text;
             std::cout << "Text: ";
             std::getline(std::cin, text);
             editor.appendText(text);
         }
         else if (choice == 3) {
+            // Insert a new line at any valid 1-based position (1 through lineCount + 1)
             int maxInsertLine = static_cast<int>(doc.lineCount()) + 1;
             int lineNum = readInt("Insert at line # (1-" + std::to_string(maxInsertLine) + "): ", 1, maxInsertLine);
             std::string text;
@@ -83,6 +94,7 @@ int main() {
             }
         }
         else if (choice == 4) {
+            // Replace the contents of an existing 1-based line
             if (doc.lineCount() == 0) {
                 std::cout << "No lines to edit.\n";
                 continue;
@@ -94,6 +106,7 @@ int main() {
             editor.replaceLine(static_cast<size_t>(lineNum), text);
         }
         else if (choice == 5) {
+            // Remove an existing 1-based line from the document
             if (doc.lineCount() == 0) {
                 std::cout << "No lines to delete.\n";
                 continue;
@@ -102,6 +115,7 @@ int main() {
             editor.removeLine(static_cast<size_t>(lineNum));
         }
         else if (choice == 6) {
+            // Search for a substring across all lines and print matching line numbers
             if (doc.lineCount() == 0) {
                 std::cout << "Document is empty.\n";
                 continue;
@@ -112,6 +126,7 @@ int main() {
             editor.searchText(query);
         }
         else if (choice == 7) {
+            // Replace all occurrences of target text with replacement text
             if (doc.lineCount() == 0) {
                 std::cout << "Document is empty.\n";
                 continue;
@@ -130,22 +145,25 @@ int main() {
             std::cout << "Replaced " << count << " occurrence(s).\n";
         }
         else if (choice == 8) {
+            // Rename the active document without clearing its lines
             std::string title;
             std::cout << "New title: ";
             std::getline(std::cin, title);
             if (!title.empty()) doc.setTitle(title);
         }
         else if (choice == 9) {
+            // Clear the document and start fresh after confirming unsaved changes
             if (!confirmDiscardChanges(doc)) continue;
             std::string title;
             std::cout << "New document title (leave blank for Untitled): ";
             std::getline(std::cin, title);
             doc.clear();
             doc.setTitle(title.empty() ? "Untitled" : title);
-            doc.setModified(false);
+            doc.setModified(false); // Reset dirty flag set by setTitle()
             std::cout << "Started new document '" << doc.getTitle() << "'.\n";
         }
         else if (choice == 10) {
+            // Save the document to disk and clear the unsaved-changes flag on success
             std::string file;
             std::cout << "Filename (e.g., notes.txt): ";
             std::getline(std::cin, file);
@@ -158,6 +176,7 @@ int main() {
             }
         }
         else if (choice == 11) {
+            // Load a text file from disk after confirming unsaved changes
             if (!confirmDiscardChanges(doc)) continue;
             std::string file;
             std::cout << "Filename to load: ";
@@ -170,6 +189,7 @@ int main() {
             }
         }
         else if (choice == 12) {
+            // Confirm unsaved changes before exiting the application loop
             if (!confirmDiscardChanges(doc)) continue;
             running = false;
             std::cout << "Goodbye.\n";
