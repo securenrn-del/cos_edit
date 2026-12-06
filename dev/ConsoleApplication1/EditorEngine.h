@@ -17,4 +17,5 @@ public:
     void searchText(const std::string& query) const;
     size_t replaceAllText(const std::string& target, const std::string& replacement);
     size_t countWords() const;
+    size_t countCharacters() const;
 };
