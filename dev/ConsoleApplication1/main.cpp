@@ -2,21 +2,33 @@
 #include "EditorEngine.h"
 #include "FileStorage.h"
 #include <iostream>
-#include <limits>
+#include <stdexcept>
 #include <string>
 
 namespace {
     int readInt(const std::string& prompt, int minVal, int maxVal) {
         while (true) {
             std::cout << prompt;
-            int val;
-            if (std::cin >> val && val >= minVal && val <= maxVal) {
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::string input;
+            if (!std::getline(std::cin, input)) {
+                return minVal;
+            }
+
+            try {
+                size_t parsedChars = 0;
+                int val = std::stoi(input, &parsedChars);
+                if (parsedChars != input.size() || val < minVal || val > maxVal) {
+                    std::cout << "Enter a number between " << minVal << " and " << maxVal << ".\n";
+                    continue;
+                }
                 return val;
             }
-            std::cout << "Enter a number between " << minVal << " and " << maxVal << ".\n";
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            catch (const std::invalid_argument&) {
+                std::cout << "Invalid number. Enter a value between " << minVal << " and " << maxVal << ".\n";
+            }
+            catch (const std::out_of_range&) {
+                std::cout << "Number out of range. Enter a value between " << minVal << " and " << maxVal << ".\n";
+            }
         }
     }
 
@@ -39,14 +51,17 @@ int main() {
         std::cout << "\n=== CONSOLE WORD PROCESSOR ===\n";
         std::cout << "1. View Document\n";
         std::cout << "2. Append Line\n";
-        std::cout << "3. Edit Line\n";
-        std::cout << "4. Delete Line\n";
-        std::cout << "5. Rename Document\n";
-        std::cout << "6. Save to File\n";
-        std::cout << "7. Load from File\n";
-        std::cout << "8. Exit\n";
+        std::cout << "3. Insert Line\n";
+        std::cout << "4. Edit Line\n";
+        std::cout << "5. Delete Line\n";
+        std::cout << "6. Search Text\n";
+        std::cout << "7. Replace Text\n";
+        std::cout << "8. Rename Document\n";
+        std::cout << "9. Save to File\n";
+        std::cout << "10. Load from File\n";
+        std::cout << "11. Exit\n";
 
-        int choice = readInt("Choice: ", 1, 8);
+        int choice = readInt("Choice: ", 1, 11);
         if (choice == 1) {
             editor.printDocument();
         }
@@ -57,6 +72,16 @@ int main() {
             editor.appendText(text);
         }
         else if (choice == 3) {
+            int maxInsertLine = static_cast<int>(doc.lineCount()) + 1;
+            int lineNum = readInt("Insert at line # (1-" + std::to_string(maxInsertLine) + "): ", 1, maxInsertLine);
+            std::string text;
+            std::cout << "Text to insert: ";
+            std::getline(std::cin, text);
+            if (!editor.insertAtLine(static_cast<size_t>(lineNum), text)) {
+                std::cout << "Could not insert line.\n";
+            }
+        }
+        else if (choice == 4) {
             if (doc.lineCount() == 0) {
                 std::cout << "No lines to edit.\n";
                 continue;
@@ -67,7 +92,7 @@ int main() {
             std::getline(std::cin, text);
             editor.replaceLine(static_cast<size_t>(lineNum), text);
         }
-        else if (choice == 4) {
+        else if (choice == 5) {
             if (doc.lineCount() == 0) {
                 std::cout << "No lines to delete.\n";
                 continue;
@@ -75,13 +100,41 @@ int main() {
             int lineNum = readInt("Line # to delete: ", 1, static_cast<int>(doc.lineCount()));
             editor.removeLine(static_cast<size_t>(lineNum));
         }
-        else if (choice == 5) {
+        else if (choice == 6) {
+            if (doc.lineCount() == 0) {
+                std::cout << "Document is empty.\n";
+                continue;
+            }
+            std::string query;
+            std::cout << "Search for: ";
+            std::getline(std::cin, query);
+            editor.searchText(query);
+        }
+        else if (choice == 7) {
+            if (doc.lineCount() == 0) {
+                std::cout << "Document is empty.\n";
+                continue;
+            }
+            std::string target;
+            std::string replacement;
+            std::cout << "Text to replace: ";
+            std::getline(std::cin, target);
+            if (target.empty()) {
+                std::cout << "Target text cannot be empty.\n";
+                continue;
+            }
+            std::cout << "Replace with: ";
+            std::getline(std::cin, replacement);
+            size_t count = editor.replaceAllText(target, replacement);
+            std::cout << "Replaced " << count << " occurrence(s).\n";
+        }
+        else if (choice == 8) {
             std::string title;
             std::cout << "New title: ";
             std::getline(std::cin, title);
             if (!title.empty()) doc.setTitle(title);
         }
-        else if (choice == 6) {
+        else if (choice == 9) {
             std::string file;
             std::cout << "Filename (e.g., notes.txt): ";
             std::getline(std::cin, file);
@@ -93,7 +146,7 @@ int main() {
                 std::cout << "Could not save file.\n";
             }
         }
-        else if (choice == 7) {
+        else if (choice == 10) {
             if (!confirmDiscardChanges(doc)) continue;
             std::string file;
             std::cout << "Filename to load: ";
@@ -105,7 +158,7 @@ int main() {
                 std::cout << "File not found or unreadable.\n";
             }
         }
-        else if (choice == 8) {
+        else if (choice == 11) {
             if (!confirmDiscardChanges(doc)) continue;
             running = false;
             std::cout << "Goodbye.\n";
