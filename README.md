@@ -48,3 +48,11 @@ Getting the project structured cleanly across separate `.h` and `.cpp` files wit
 
 ### 🔮 Next Steps
 For Milestone 2, I'm going to build the `ConsoleUI` class using a `CHAR_INFO` back-buffer with `WriteConsoleOutputA` so the screen updates without flickering. I'll be setting up the top menu bar, bordered document viewport, and bottom status bar, plus adding line insertion (`insertTextAt()`), character counts, a New Document reset, and arrow-key line selection before I tackle mouse clicks in Milestone 3.
+
+
+## Week 1 Stand-Up
+
+* **Overview:** Building a modular C++ console word processor (`NrN EDiT` / `cos_edit`) that separates document storage (`Document`), editing logic (`EditorEngine`), file I/O (`FileStorage`), and menu execution (`main.cpp`).
+* **Accomplishments:** Created the multi-class `.h`/`.cpp` architecture inside `dev/`, implemented line-based document storage and plain-text `.txt` save/load handlers, and configured the initial text-based menu loop.
+* **Challenges:** Keeping strict separation of concerns between user input handling and document state, and keeping the interface strictly standard text-based console output rather than low-level Win32 screen buffers.
+* **Next Steps:** Expose `Document` line insertion and add basic search and replace through the console menu with `try/catch` input validation, then merge `dev` into `main` via Pull Request.
