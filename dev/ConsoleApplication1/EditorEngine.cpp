@@ -198,4 +198,4 @@ size_t EditorEngine::countCharacters() const {
         chars += line.length();
     }
     return chars;
-}
+}//
