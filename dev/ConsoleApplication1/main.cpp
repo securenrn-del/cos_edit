@@ -138,4 +138,170 @@ int main() {
                 break;
             }
 
-            int pos = readInt("Insert at line (1-" + std::to_string(maxPos) + "): ", 1, static_cast<int>(
+            int pos = readInt("Insert at line (1-" + std::to_string(maxPos) + "): ", 1, static_cast<int>(maxPos));
+            std::string text;
+            if (readLineSafe("Enter line text: ", text)) {
+                if (editor.insertAtLine(static_cast<size_t>(pos), text)) {
+                    std::cout << "Inserted at line " << pos << ".\n";
+                }
+                else {
+                    std::cout << "Failed to insert at line " << pos << ".\n";
+                }
+            }
+            break;
+        }
+
+        case 3: { // Edit Line
+            if (doc.lineCount() == 0) {
+                std::cout << "Document is empty. Nothing to edit.\n";
+                break;
+            }
+
+            int maxLine = static_cast<int>(doc.lineCount());
+            int lineNum = readInt("Line number to edit (1-" + std::to_string(maxLine) + "): ", 1, maxLine);
+            std::string newText;
+            if (readLineSafe("Enter new text: ", newText)) {
+                if (editor.replaceLine(static_cast<size_t>(lineNum), newText)) {
+                    std::cout << "Line " << lineNum << " updated.\n";
+                }
+                else {
+                    std::cout << "Failed to update line " << lineNum << ".\n";
+                }
+            }
+            break;
+        }
+
+        case 4: { // Delete Line
+            if (doc.lineCount() == 0) {
+                std::cout << "Document is empty. Nothing to delete.\n";
+                break;
+            }
+
+            int maxLine = static_cast<int>(doc.lineCount());
+            int lineNum = readInt("Line number to delete (1-" + std::to_string(maxLine) + "): ", 1, maxLine);
+            if (editor.removeLine(static_cast<size_t>(lineNum))) {
+                std::cout << "Line " << lineNum << " deleted.\n";
+            }
+            else {
+                std::cout << "Failed to delete line " << lineNum << ".\n";
+            }
+            break;
+        }
+
+        case 5: { // Search Text
+            if (doc.lineCount() == 0) {
+                std::cout << "Document is empty. Nothing to search.\n";
+                break;
+            }
+
+            std::string query;
+            if (readNonEmptyLine("Search for: ", query)) {
+                bool caseSensitive = readYesNo("Case-sensitive search? (y/n): ");
+                editor.searchText(query, caseSensitive);
+            }
+            break;
+        }
+
+        case 6: { // Replace All Text
+            if (doc.lineCount() == 0) {
+                std::cout << "Document is empty. Nothing to replace.\n";
+                break;
+            }
+
+            std::string target;
+            if (!readNonEmptyLine("Text to replace: ", target)) {
+                break;
+            }
+
+            std::string replacement;
+            if (!readLineSafe("Replace with: ", replacement)) {
+                break;
+            }
+
+            bool caseSensitive = readYesNo("Case-sensitive replace? (y/n): ");
+            size_t count = editor.replaceAllText(target, replacement, caseSensitive);
+            std::cout << "Replaced " << count << " occurrence(s).\n";
+            break;
+        }
+
+        case 7: { // Undo Last Edit
+            if (editor.undo()) {
+                std::cout << "Last edit undone.\n";
+            }
+            else {
+                std::cout << "Nothing to undo.\n";
+            }
+            break;
+        }
+
+        case 8: { // Rename Document
+            std::string newTitle;
+            if (readNonEmptyLine("Enter new document title: ", newTitle)) {
+                doc.setTitle(newTitle);
+                std::cout << "Document renamed to '" << doc.getTitle() << "'.\n";
+            }
+            break;
+        }
+
+        case 9: { // New Document
+            if (!confirmDiscardChanges(doc)) {
+                break;
+            }
+
+            std::string title;
+            if (readLineSafe("New document title (leave blank for 'Untitled'): ", title)) {
+                doc.clear();
+                doc.setTitle(title.empty() ? "Untitled" : title);
+                doc.setModified(false);
+                editor.clearUndoHistory();
+                std::cout << "Started new document '" << doc.getTitle() << "'.\n";
+            }
+            break;
+        }
+
+        case 10: { // Save Document (.txt)
+            std::string path;
+            if (readNonEmptyLine("File path to save (.txt): ", path)) {
+                if (storage.saveToFile(doc, path)) {
+                    std::cout << "Saved to '" << path << "'.\n";
+                }
+                else {
+                    std::cout << "Error: Could not save file to '" << path << "'.\n";
+                }
+            }
+            break;
+        }
+
+        case 11: { // Load Document (.txt)
+            if (!confirmDiscardChanges(doc)) {
+                break;
+            }
+
+            std::string path;
+            if (readNonEmptyLine("File path to load (.txt): ", path)) {
+                if (storage.loadFromFile(doc, path)) {
+                    editor.clearUndoHistory();
+                    std::cout << "Loaded '" << path << "'.\n";
+                }
+                else {
+                    std::cout << "Error: Could not load file from '" << path << "'.\n";
+                }
+            }
+            break;
+        }
+
+        case 12: { // Exit
+            if (confirmDiscardChanges(doc)) {
+                running = false;
+                std::cout << "Exiting NrN EDiT.\n";
+            }
+            break;
+        }
+
+        default:
+            break;
+        }
+    }
+
+    return 0;
+}
