@@ -35,3 +35,18 @@ Week 2 focus is on solidifying the decoupled multi-file console architecture (`D
 * **Accomplishments:** Moved the Visual Studio solution and project files into `dev/`, exposed `Document` line insertion in the menu, implemented substring search and global text replacement in `EditorEngine`, added `try/catch` (`std::stoi`) input validation in `main.cpp`, added line/word/character counts, and added a New Document option.
 * **Challenges:** Pivoting away from a low-level Win32 `CHAR_INFO` screen-buffer TUI to keep the application strictly a standard text-based C++ console program, and ensuring off-by-one bounds checks on 1-based menu line numbers vs. 0-based `std::vector` indices.
 * **Next Steps:** Implement an in-memory undo snapshot stack for destructive edits and refine search/replace options in Week 3, then harden `.txt` file persistence and overwrite confirmations in Week 4.
+
+## Week 3 End-of-Week Stand-Up
+
+**What I Completed This Week:**
+- Implemented an undo history stack in `EditorEngine` (`canUndo`, `undo`, `clearUndoHistory`) so edits can be reverted cleanly without leaking state across new or loaded files.
+- Upgraded `searchText` and `replaceAllText` to support both case-sensitive and case-insensitive matching.
+- Refactored `main.cpp` input handling with reusable `try/catch` numeric validation (`std::getline` + `std::stoi`), trailing-character rejection, non-empty line prompts, and strict `y/n` confirmation loops.
+- Cleaned up oversized media/archive files from local Git history, added `.gitignore` rules for large binaries and build folders, synced `dev` and `main`, and linked Milestone 3 progress to the GitHub Project board.
+
+**Challenges & How I Resolved Them:**
+- Hit GitHub's 100 MB file limit (`GH001: pre-receive hook declined`) when pushing `dev` due to a 162 MB video and zip archive committed earlier in `docs/`. Resolved it by scrubbing both blobs from commit history with `git filter-branch`, running garbage collection (`git gc --prune=now`), updating `.gitignore`, and verifying all prior Week 1–3 commits remained intact.
+
+**Next Steps (Week 4):**
+- Complete final end-to-end edge-case testing across all 12 menu operations and file I/O paths.
+- Finalize Milestone 4 polish, documentation, and presentation deliverables.
