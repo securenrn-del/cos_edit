@@ -38,15 +38,22 @@ Week 2 focus is on solidifying the decoupled multi-file console architecture (`D
 
 ## Week 3 End-of-Week Stand-Up
 
-**What I Completed This Week:**
-- Implemented an undo history stack in `EditorEngine` (`canUndo`, `undo`, `clearUndoHistory`) so edits can be reverted cleanly without leaking state across new or loaded files.
-- Upgraded `searchText` and `replaceAllText` to support both case-sensitive and case-insensitive matching.
-- Refactored `main.cpp` input handling with reusable `try/catch` numeric validation (`std::getline` + `std::stoi`), trailing-character rejection, non-empty line prompts, and strict `y/n` confirmation loops.
-- Cleaned up oversized media/archive files from local Git history, added `.gitignore` rules for large binaries and build folders, synced `dev` and `main`, and linked Milestone 3 progress to the GitHub Project board.
+### 1. Overview
+This week I worked on Milestone 3 for **NrN EDiT** in `dev`, focusing on undo support, case-sensitive and case-insensitive search/replace, Day 5 `try/catch` input validation with processed-character tracking, code cleanup, and cleaning oversized files out of Git history.
 
-**Challenges & How I Resolved Them:**
-- Hit GitHub's 100 MB file limit (`GH001: pre-receive hook declined`) when pushing `dev` due to a 162 MB video and zip archive committed earlier in `docs/`. Resolved it by scrubbing both blobs from commit history with `git filter-branch`, running garbage collection (`git gc --prune=now`), updating `.gitignore`, and verifying all prior Week 1–3 commits remained intact.
+### 2. Improvements
+- Added undo history support (`canUndo`, `undo`, `clearUndoHistory`) in `EditorEngine` and wired option `7` in `main.cpp`.
+- Updated search and replace flows to support case-sensitive and case-insensitive matching (`y/n` prompts).
+- Refactored input handling in `main.cpp` into focused helpers (`readLineSafe`, `readNonEmptyLine`, `readInt`, `readYesNo`, and `confirmDiscardChanges`) and added `.gitignore` rules for large binaries and build folders.
 
-**Next Steps (Week 4):**
-- Complete final end-to-end edge-case testing across all 12 menu operations and file I/O paths.
-- Finalize Milestone 4 polish, documentation, and presentation deliverables.
+### 3. Challenges
+- Pushing `dev` initially failed on GitHub's 100 MB file limit because earlier commits in `docs/` contained 162 MB `.zip` and `.mp4` files, and PowerShell quote escaping tripped up `git filter-branch`.
+- I resolved it by running `git filter-branch` cleanly via `sh.exe` stdin, pruning old backup refs and running garbage collection (`git gc --prune=now --aggressive`), verifying prior commits remained intact, and force-pushing the cleaned history.
+
+### 4. Accomplishments
+- Implemented reusable `try/catch` integer validation using `std::getline`, `std::stoi(input, &processed)`, and `processed != input.size()` to reject partial or malformed entries like `2abc` or `3.5` without infinite loops.
+- Kept the commit history across `main` and `dev` intact while removing the large binary blobs.
+
+### 5. Next Steps
+- Complete remaining edge-case input testing, finish the "Survive the Merge" conflict exercise, and open/link/merge the final `dev` → `main` Pull Request on the GitHub Project board.
+- Prepare for Week 4 final polish, testing, and submission requirements.
