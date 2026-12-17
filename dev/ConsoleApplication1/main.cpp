@@ -1,12 +1,26 @@
 #include "Document.h"
 #include "EditorEngine.h"
 #include "FileStorage.h"
+#include <cctype>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
 #include <string>
 
 namespace {
+
+    // Trim leading and trailing whitespace so inputs like " y " or " 1 " are accepted cleanly
+    std::string trimWhitespace(const std::string& str) {
+        size_t start = 0;
+        while (start < str.size() && std::isspace(static_cast<unsigned char>(str[start]))) {
+            ++start;
+        }
+        size_t end = str.size();
+        while (end > start && std::isspace(static_cast<unsigned char>(str[end - 1]))) {
+            --end;
+        }
+        return str.substr(start, end - start);
+    }
 
     // Read a line of text safely from std::cin; returns false on EOF
     bool readLineSafe(const std::string& prompt, std::string& outLine) {
@@ -34,16 +48,22 @@ namespace {
     int readInt(const std::string& prompt, int minVal, int maxVal) {
         while (true) {
             std::cout << prompt;
-            std::string input;
-            if (!std::getline(std::cin, input)) {
+            std::string rawInput;
+            if (!std::getline(std::cin, rawInput)) {
                 return maxVal;
+            }
+
+            std::string input = trimWhitespace(rawInput);
+            if (input.empty()) {
+                std::cout << "Invalid input. Please enter a valid number.\n";
+                continue;
             }
 
             try {
                 size_t processed = 0;
                 int value = std::stoi(input, &processed);
 
-                // Reject trailing junk characters like "12abc" or spaces after numbers
+                // Reject trailing junk characters like "12abc" or decimal inputs like "3.5"
                 if (processed != input.size()) {
                     std::cout << "Invalid number. Enter digits only (" << minVal << "-" << maxVal << ").\n";
                     continue;
@@ -68,10 +88,11 @@ namespace {
     // Prompt repeatedly until the user enters y/yes or n/no
     bool readYesNo(const std::string& prompt) {
         while (true) {
-            std::string input;
-            if (!readLineSafe(prompt, input)) {
+            std::string rawInput;
+            if (!readLineSafe(prompt, rawInput)) {
                 return false;
             }
+            std::string input = trimWhitespace(rawInput);
             if (input == "y" || input == "Y" || input == "yes" || input == "YES") {
                 return true;
             }
@@ -156,6 +177,10 @@ int main() {
                 std::cout << "Document is empty. Nothing to edit.\n";
                 break;
             }
+            if (doc.lineCount() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+                std::cout << "Document has reached maximum addressable line count.\n";
+                break;
+            }
 
             int maxLine = static_cast<int>(doc.lineCount());
             int lineNum = readInt("Line number to edit (1-" + std::to_string(maxLine) + "): ", 1, maxLine);
@@ -174,6 +199,10 @@ int main() {
         case 4: { // Delete Line
             if (doc.lineCount() == 0) {
                 std::cout << "Document is empty. Nothing to delete.\n";
+                break;
+            }
+            if (doc.lineCount() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+                std::cout << "Document has reached maximum addressable line count.\n";
                 break;
             }
 
@@ -263,6 +292,7 @@ int main() {
             std::string path;
             if (readNonEmptyLine("File path to save (.txt): ", path)) {
                 if (storage.saveToFile(doc, path)) {
+                    doc.setModified(false);
                     std::cout << "Saved to '" << path << "'.\n";
                 }
                 else {
