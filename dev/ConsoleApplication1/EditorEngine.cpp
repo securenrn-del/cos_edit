@@ -143,6 +143,7 @@ size_t EditorEngine::replaceAllText(const std::string& target, const std::string
     if (!activeDoc_ || target.empty()) return 0;
 
     const std::string needle = caseSensitive ? target : toLowerCopy(target);
+    const std::string foldedReplacement = caseSensitive ? replacement : toLowerCopy(replacement);
     size_t replacements = 0;
     bool snapshotSaved = false;
     const size_t totalLines = activeDoc_->lineCount();
@@ -160,7 +161,7 @@ size_t EditorEngine::replaceAllText(const std::string& target, const std::string
                 snapshotSaved = true;
             }
             line.replace(pos, needle.length(), replacement);
-            searchLine = caseSensitive ? line : toLowerCopy(line);
+            searchLine.replace(pos, needle.length(), foldedReplacement);
             pos += replacement.length();
             ++replacements;
             lineChanged = true;
@@ -198,4 +199,4 @@ size_t EditorEngine::countCharacters() const {
         chars += line.length();
     }
     return chars;
-}//
+}
